@@ -43,6 +43,7 @@ agent sees before it searches.
 
 ```sh
 python3 -m unittest            # tests, no network needed
+python3 eval/run.py            # how often search_tools finds the right Notion tool
 python3 benchmark.py           # needs the claude CLI and podman or docker; makes paid model requests
 ```
 
@@ -54,4 +55,4 @@ This is test code, not a finished product.
   the ones that write or delete. Use a read-only server or token.
 - It supports tools over standard input and output only: no resources, prompts, notifications or HTTP.
 - It handles one call at a time, and reads the tool list once at startup.
-- The search counts matching words. It does not know synonyms.
+- The search ranks tools by words (BM25) with a short built-in list of English synonyms. A request worded another way can still miss.

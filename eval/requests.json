@@ -1,0 +1,191 @@
+{
+ "tune": [
+  [
+   "find a document",
+   [
+    "API-post-search"
+   ]
+  ],
+  [
+   "search pages by title",
+   [
+    "API-post-search"
+   ]
+  ],
+  [
+   "look up the roadmap page",
+   [
+    "API-post-search"
+   ]
+  ],
+  [
+   "read the content of a page",
+   [
+    "API-retrieve-page-markdown",
+    "API-get-block-children"
+   ]
+  ],
+  [
+   "show page details",
+   [
+    "API-retrieve-a-page"
+   ]
+  ],
+  [
+   "create a new page",
+   [
+    "API-post-page"
+   ]
+  ],
+  [
+   "rename a page",
+   [
+    "API-patch-page"
+   ]
+  ],
+  [
+   "trash a page",
+   [
+    "API-patch-page"
+   ]
+  ],
+  [
+   "move a page under another parent",
+   [
+    "API-move-page"
+   ]
+  ],
+  [
+   "write text into a page",
+   [
+    "API-update-page-markdown",
+    "API-patch-block-children"
+   ]
+  ],
+  [
+   "add a paragraph to the end of a page",
+   [
+    "API-patch-block-children",
+    "API-update-page-markdown"
+   ]
+  ],
+  [
+   "remove a block",
+   [
+    "API-delete-a-block"
+   ]
+  ],
+  [
+   "edit a block",
+   [
+    "API-update-a-block"
+   ]
+  ],
+  [
+   "add a comment to a page",
+   [
+    "API-create-a-comment"
+   ]
+  ],
+  [
+   "read the discussion on a page",
+   [
+    "API-retrieve-a-comment"
+   ]
+  ],
+  [
+   "list members of the workspace",
+   [
+    "API-get-users"
+   ]
+  ],
+  [
+   "who am I logged in as",
+   [
+    "API-get-self"
+   ]
+  ],
+  [
+   "filter rows in a database",
+   [
+    "API-query-data-source"
+   ]
+  ],
+  [
+   "add a column to a table",
+   [
+    "API-update-a-data-source"
+   ]
+  ],
+  [
+   "show the database schema",
+   [
+    "API-retrieve-a-database",
+    "API-retrieve-a-data-source"
+   ]
+  ]
+ ],
+ "holdout": [
+  [
+   "erase this paragraph",
+   [
+    "API-delete-a-block"
+   ]
+  ],
+  [
+   "make a new table",
+   [
+    "API-create-a-data-source"
+   ]
+  ],
+  [
+   "reply with a note on the page",
+   [
+    "API-create-a-comment"
+   ]
+  ],
+  [
+   "get one person's profile",
+   [
+    "API-get-user"
+   ]
+  ],
+  [
+   "change the icon of a page",
+   [
+    "API-patch-page"
+   ]
+  ],
+  [
+   "what templates can I use",
+   [
+    "API-list-data-source-templates"
+   ]
+  ],
+  [
+   "export a page as markdown",
+   [
+    "API-retrieve-page-markdown"
+   ]
+  ],
+  [
+   "replace some text in a document",
+   [
+    "API-update-page-markdown",
+    "API-update-a-block"
+   ]
+  ],
+  [
+   "archive an old page",
+   [
+    "API-patch-page"
+   ]
+  ],
+  [
+   "locate notes about budget",
+   [
+    "API-post-search"
+   ]
+  ]
+ ]
+}
