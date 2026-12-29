@@ -1,5 +1,6 @@
 """An MCP server that hides another server's tools behind search_tools and call_tool."""
-import json, re, subprocess, sys
+import json, math, re, subprocess, sys
+from collections import Counter
 
 child = subprocess.Popen(sys.argv[1:], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 next_id = 0
@@ -35,13 +36,39 @@ TOOLS = [
      "inputSchema": {"type": "object", "required": ["name", "arguments"], "properties": {"name": {"type": "string"}, "arguments": {"type": "object"}}}},
 ]
 
+STOP = set("a an and as at by do for from i in into is it me my of on or s that the this to what who with".split())
+SYNONYMS = {w: words.split() for w, words in {
+    "add": "create append", "make": "create", "new": "create", "remove": "delete", "erase": "delete",
+    "edit": "update patch", "change": "update patch", "rename": "update patch", "write": "update append",
+    "find": "search", "look": "search", "locate": "search",
+    "discussion": "comment", "column": "property", "table": "database data source", "paragraph": "block",
+    "read": "retrieve get", "show": "retrieve get", "view": "retrieve get", "member": "user", "people": "user"}.items()}
+
+def tokens(value):
+    words = re.findall(r"[a-z0-9]+", value.lower().replace("_", " "))
+    return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in words if w not in STOP]
+
+# One bag of words per tool. A word in the name counts three times.
+docs = {n: Counter(tokens(n) * 3 + tokens(t.get("description", "") + " " + " ".join(t.get("inputSchema", {}).get("properties", {}))))
+        for n, t in catalog.items()}
+average = sum(sum(d.values()) for d in docs.values()) / max(len(docs), 1)
+seen_in = Counter(w for d in docs.values() for w in d)
+
 def search(query, limit=3):
-    words = re.findall(r"[a-z0-9]+", query.lower())
-    def score(t):
-        name, text = t["name"].lower(), t.get("description", "").lower()
-        return sum(3 * (w in name) + (w in text) for w in words)
-    hits = sorted((t for t in catalog.values() if score(t)), key=score, reverse=True)[:limit]
-    return [{k: t.get(k) for k in ("name", "description", "inputSchema")} for t in hits]
+    """Rank tools with BM25: rare words weigh more, and long descriptions do not win by length."""
+    weights = {}
+    for w in tokens(query):
+        weights[w] = 1.0
+        for other in SYNONYMS.get(w, []):
+            weights.setdefault(other, 0.7)
+    def score(name):
+        d = docs[name]
+        length = 1.2 * (0.25 + 0.75 * sum(d.values()) / average)
+        return sum(k * math.log(1 + (len(docs) - seen_in[w] + 0.5) / (seen_in[w] + 0.5)) * d[w] * 2.2 / (d[w] + length)
+                   for w, k in weights.items() if w in d)
+    scores = {n: score(n) for n in catalog}
+    hits = sorted((n for n in catalog if scores[n]), key=scores.get, reverse=True)[:limit]
+    return [{k: catalog[n].get(k) for k in ("name", "description", "inputSchema")} for n in hits]
 
 def text(value, error=False):
     return {"content": [{"type": "text", "text": value}], "isError": error}
